@@ -7,42 +7,22 @@ import { escapeHtml } from "../HtmlHelpers.js";
 import { getText } from "../TextProperties.js";
 
 // Whole screen: the list card, and below it either the form
-// or the "add" button plus the backup card.
+// or the "add" button. (Backup and delete data are in the Definições screen.)
 export function servicesScreen(services_list_html, form_html) {
   return `
     <div class="card list">${services_list_html}</div>
-    ${form_html || `<button class="primary" id="add">${getText("services.add")}</button>${backupCard()}${deleteDataCard()}`}
-  `;
-}
-
-// Export/Import buttons. The hidden file input opens the file picker.
-function backupCard() {
-  return `
-    <div class="card backup">
-      <h2>${getText("backup.title")}</h2>
-      <p class="muted">${getText("backup.explanation")}</p>
-      <button class="secondary" type="button" id="export">${getText("backup.export")}</button>
-      <button class="secondary" type="button" id="import">${getText("backup.import")}</button>
-      <input type="file" id="import-file" accept=".json,application/json" hidden>
-    </div>
-  `;
-}
-
-// Delete data button.
-function backupCard() {
-  return `
-    <div class="card delete_data">
-      <h2>${getText("backup.title")}</h2>
-      <p class="muted">${getText("backup.explanation")}</p>
-      <button class="secondary" type="button" id="export">${getText("backup.export")}</button>
-      <button class="secondary" type="button" id="import">${getText("backup.import")}</button>
-      <input type="file" id="import-file" accept=".json,application/json" hidden>
-    </div>
+    ${form_html || `<button class="primary" id="add">${getText("services.add")}</button>`}
   `;
 }
 
 // One service in the list. Tapping it opens the form.
-export function serviceRow(service_id, name, due_day, amount_text, is_direct_debit) {
+export function serviceRow(
+  service_id,
+  name,
+  due_day,
+  amount_text,
+  is_direct_debit,
+) {
   return `
     <button class="row" data-id="${service_id}">
       <span>${escapeHtml(name)}</span>

@@ -8,13 +8,25 @@
   --line: #d1d1d6;
 }
 
+/* Dark colours: used when the theme is "Escuro", or when it is "Automático"
+   and the iPhone is in dark mode. Settings.js sets data-theme on <html>. */
+:root[data-theme="dark"] {
+  --bg: #000000;
+  --card: #1c1c1e;
+  --text: #f2f2f7;
+  --muted: #8e8e93;
+  --line: #38383a;
+  color-scheme: dark;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #000000;
     --card: #1c1c1e;
     --text: #f2f2f7;
     --muted: #8e8e93;
     --line: #38383a;
+    color-scheme: dark;
   }
 }
 
@@ -25,36 +37,62 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  /* The page itself does not scroll: each screen scrolls on its own.
+     100dvh = the real visible height of the iPhone screen. */
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   /* env(safe-area-inset-*) = space taken by the notch and the home bar */
   padding-top: env(safe-area-inset-top);
-  padding-bottom: calc(64px + env(safe-area-inset-bottom));
 }
 
-.topbar { padding: 12px 16px 4px; }
-.topbar h1 { margin: 0; font-size: 32px; }
+.topbar { padding: 12px 0 4px; }
+.topbar h1 { margin: 0; padding: 0 16px; font-size: 32px; }
 
-main { padding: 8px 16px; }
-
-/* Fixed bar at the bottom with the 4 tabs */
-.tabbar {
-  position: fixed;
-  left: 0; right: 0; bottom: 0;
+/* ---------- Tab pills (top) ---------- */
+/* One line of pills that scrolls sideways if it doesn't fit */
+.tabs {
   display: flex;
-  background: var(--card);
-  border-top: 1px solid var(--line);
-  padding-bottom: env(safe-area-inset-bottom);
+  gap: 8px;
+  padding: 10px 16px 6px;
+  overflow-x: auto;
+  scrollbar-width: none; /* hide the scrollbar */
 }
+.tabs::-webkit-scrollbar { display: none; }
 
-.tabbar button {
-  flex: 1;
-  padding: 14px 4px;
+.tabs button {
+  flex: 0 0 auto;
+  padding: 8px 16px;
   border: none;
-  background: none;
-  color: var(--muted);
-  font-size: 13px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 15px;
+  white-space: nowrap;
 }
+.tabs button.active { background: var(--accent); color: #fff; font-weight: 600; }
 
-.tabbar button.active { color: var(--accent); font-weight: 600; }
+/* ---------- Screens (swipe between them) ---------- */
+/* The screens sit side by side; scroll-snap stops each swipe on one whole screen */
+#screens {
+  flex: 1;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+#screens::-webkit-scrollbar { display: none; }
+
+.screen {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always; /* one swipe = one screen, never skip one */
+  overflow-y: auto;          /* each screen scrolls up/down on its own */
+  padding: 8px 16px calc(24px + env(safe-area-inset-bottom));
+}
 
 /* A white rounded box, used by every screen */
 .card {
@@ -219,6 +257,10 @@ button.danger    { background: none; color: #ff3b30; }
 .backup p { font-size: 14px; margin: 0 0 4px; }
 .backup h2 { margin: 0 0 8px; font-size: 20px; }
 
+/* ---------- Delete data card (Serviços screen), same look as the backup card ---------- */
+.delete_data p { font-size: 14px; margin: 0 0 4px; }
+.delete_data h2 { margin: 0 0 8px; font-size: 20px; }
+
 /* Elements with the "hidden" attribute stay hidden (e.g. the file picker) */
 [hidden] { display: none !important; }
 
@@ -241,3 +283,39 @@ button.danger    { background: none; color: #ff3b30; }
   margin: 0;
   accent-color: var(--accent);
 }
+
+/* ---------- "Definições" screen ---------- */
+.settings h2 { margin: 0 0 8px; font-size: 20px; }
+.settings p { font-size: 14px; margin: 12px 0 8px; }
+
+/* Row of options where only one can be chosen (theme, language) */
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+.segmented button {
+  flex: 1;
+  padding: 8px 4px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font-size: 15px;
+}
+.segmented button.active { background: var(--accent); color: #fff; font-weight: 600; }
+
+/* Round colour choices */
+.color_choices { display: flex; flex-wrap: wrap; gap: 12px; }
+.color_choice {
+  width: 40px;
+  height: 40px;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+}
+.color_choice.active { border-color: var(--text); }

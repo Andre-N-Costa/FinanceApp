@@ -3,10 +3,23 @@
 // Tapping a service opens a small form to confirm (or change) the amount.
 
 import { load, markPaid, unmarkPaid } from "../Storage.js";
-import { getMonthKey, addMonths, getMonthName, getMonthStatus, getExpectedAmount, formatMoney } from "../Calculations.js";
+import {
+  getMonthKey,
+  addMonths,
+  getMonthName,
+  getMonthStatus,
+  getExpectedAmount,
+  formatMoney,
+} from "../Calculations.js";
 import { setupAmountInput, readAmount } from "../AmountInput.js";
 import { getText } from "../TextProperties.js";
-import { monthScreen, monthHeader, monthRow, emptyMonthMessage, paymentForm } from "../templates/MonthTemplates.js";
+import {
+  monthScreen,
+  monthHeader,
+  monthRow,
+  emptyMonthMessage,
+  paymentForm,
+} from "../templates/MonthTemplates.js";
 
 // The month on screen ("2026-12"). Starts on the current month;
 // the arrows let you go back to pay or fix a previous month.
@@ -19,7 +32,9 @@ let paying_service_id = null;
 export function render(screen_element) {
   const data = load();
   const month_status = getMonthStatus(data, shown_month);
-  const paid_percent = month_status.expected ? Math.round((month_status.paid / month_status.expected) * 100) : 0;
+  const paid_percent = month_status.expected
+    ? Math.round((month_status.paid / month_status.expected) * 100)
+    : 0;
 
   const service_rows = month_status.rows.length
     ? month_status.rows.map((row) => buildRow(data, row)).join("")
@@ -29,30 +44,43 @@ export function render(screen_element) {
     getMonthName(shown_month),
     formatMoney(month_status.paid),
     formatMoney(month_status.expected),
-    Math.min(paid_percent, 100)
+    Math.min(paid_percent, 100),
   );
   const form_html = paying_service_id ? buildPaymentForm(data) : "";
   screen_element.innerHTML = monthScreen(header_html, service_rows, form_html);
 
   // ---- Taps ----
 
-  screen_element.querySelector("#previous-month").addEventListener("click", () => changeMonth(screen_element, -1));
-  screen_element.querySelector("#next-month").addEventListener("click", () => changeMonth(screen_element, 1));
+  screen_element
+    .querySelector("#previous-month")
+    .addEventListener("click", () => changeMonth(screen_element, -1));
+  screen_element
+    .querySelector("#next-month")
+    .addEventListener("click", () => changeMonth(screen_element, 1));
 
   screen_element.querySelectorAll(".row").forEach((service_row) =>
     service_row.addEventListener("click", () => {
       paying_service_id = service_row.dataset.id;
       render(screen_element);
-    })
+    }),
   );
 
   const payment_form = screen_element.querySelector("form");
   if (!payment_form) return;
 
   // ATM-style amount, filled with what was paid, or with the expected amount
-  const paying_service = data.services.find((service) => service.id === paying_service_id);
-  const existing_payment = month_status.rows.find((row) => row.service.id === paying_service_id).payment;
-  setupAmountInput(payment_form.amount, existing_payment ? existing_payment.amount : getExpectedAmount(data, paying_service));
+  const paying_service = data.services.find(
+    (service) => service.id === paying_service_id,
+  );
+  const existing_payment = month_status.rows.find(
+    (row) => row.service.id === paying_service_id,
+  ).payment;
+  setupAmountInput(
+    payment_form.amount,
+    existing_payment
+      ? existing_payment.amount
+      : getExpectedAmount(data, paying_service),
+  );
   payment_form.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
   payment_form.addEventListener("submit", (submit_event) => {
@@ -110,7 +138,15 @@ function buildRow(data, row) {
     status_text = getText("month.due", service.dueDay);
   }
 
-  return monthRow(service.id, service.name, is_paid, status_text, status_class, formatMoney(amount), service.isDirectDebit);
+  return monthRow(
+    service.id,
+    service.name,
+    is_paid,
+    status_text,
+    status_class,
+    formatMoney(amount),
+    service.isDirectDebit,
+  );
 }
 
 // Not paid and the due day has passed (past months count as late too).
@@ -123,8 +159,14 @@ function isOverdue(service) {
 
 // The form to pay (or edit/undo the payment of) the tapped service.
 function buildPaymentForm(data) {
-  const service = data.services.find((current_service) => current_service.id === paying_service_id);
-  const is_paid = Boolean(getMonthStatus(data, shown_month).rows.find((row) => row.service.id === paying_service_id).payment);
+  const service = data.services.find(
+    (current_service) => current_service.id === paying_service_id,
+  );
+  const is_paid = Boolean(
+    getMonthStatus(data, shown_month).rows.find(
+      (row) => row.service.id === paying_service_id,
+    ).payment,
+  );
 
   return paymentForm(service.name, is_paid);
 }

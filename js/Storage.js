@@ -50,9 +50,17 @@ export function addService(name, amount, due_day, is_direct_debit) {
   save(data);
 }
 
-export function updateService(service_id, name, amount, due_day, is_direct_debit) {
+export function updateService(
+  service_id,
+  name,
+  amount,
+  due_day,
+  is_direct_debit,
+) {
   const data = load();
-  const service = data.services.find((current_service) => current_service.id === service_id);
+  const service = data.services.find(
+    (current_service) => current_service.id === service_id,
+  );
   if (!service) return;
   service.name = name;
   service.amount = Number(amount);
@@ -66,13 +74,19 @@ export function updateService(service_id, name, amount, due_day, is_direct_debit
 // (also older ones saved before serviceName existed).
 export function deleteService(service_id) {
   const data = load();
-  const service = data.services.find((current_service) => current_service.id === service_id);
+  const service = data.services.find(
+    (current_service) => current_service.id === service_id,
+  );
   if (service) {
     data.payments
       .filter((payment) => payment.serviceId === service_id)
-      .forEach((payment) => { payment.serviceName = service.name; });
+      .forEach((payment) => {
+        payment.serviceName = service.name;
+      });
   }
-  data.services = data.services.filter((current_service) => current_service.id !== service_id);
+  data.services = data.services.filter(
+    (current_service) => current_service.id !== service_id,
+  );
   save(data);
 }
 
@@ -83,8 +97,12 @@ export function deleteService(service_id) {
 // and the original payment date is kept.
 export function markPaid(service_id, month, amount) {
   const data = load();
-  const existing_payment = data.payments.find((payment) => isPaymentOf(payment, service_id, month));
-  const service = data.services.find((current_service) => current_service.id === service_id);
+  const existing_payment = data.payments.find((payment) =>
+    isPaymentOf(payment, service_id, month),
+  );
+  const service = data.services.find(
+    (current_service) => current_service.id === service_id,
+  );
   if (existing_payment) {
     existing_payment.amount = Number(amount);
   } else {
@@ -110,7 +128,9 @@ function getTodayText() {
 // Undo a payment (if you tapped by mistake).
 export function unmarkPaid(service_id, month) {
   const data = load();
-  data.payments = data.payments.filter((payment) => !isPaymentOf(payment, service_id, month));
+  data.payments = data.payments.filter(
+    (payment) => !isPaymentOf(payment, service_id, month),
+  );
   save(data);
 }
 
@@ -129,4 +149,11 @@ export function importData(backup_text) {
     throw new Error(getText("backup.invalid_file"));
   }
   save(data);
+}
+
+// ---------- Delete data ----------
+
+// Removes all services and all payment history from the app.
+export function deleteAllData() {
+  save({ services: [], payments: [] });
 }
