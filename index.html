@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <!-- viewport-fit=cover lets the app use the whole iPhone screen (under the notch) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FinanceApp</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Top bar: shows the name of the current screen (filled in by App.js) -->
+  <header class="topbar">
+    <h1 id="title"></h1>
+  </header>
+
+  <!-- The screens are drawn inside here by the files in js/views/ -->
+  <main id="view"></main>
+
+  <!-- Bottom tab bar, like a native iPhone app.
+       data-text = key in texts/Text_pt.properties; App.js puts the text in. -->
+  <nav class="tabbar">
+    <button data-tab="month" data-text="tab.month" class="active"></button>
+    <button data-tab="next" data-text="tab.next"></button>
+    <button data-tab="history" data-text="tab.history"></button>
+    <button data-tab="services" data-text="tab.services"></button>
+  </nav>
+
+  <!-- type="module" lets the JS files import each other -->
+  <script type="module" src="js/App.js"></script>
+</body>
+</html>

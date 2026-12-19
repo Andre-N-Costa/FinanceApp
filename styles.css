@@ -1,0 +1,243 @@
+/* Colours in one place. Dark mode is switched on automatically below. */
+:root {
+  --bg: #f2f2f7;
+  --card: #ffffff;
+  --text: #111111;
+  --muted: #8e8e93;
+  --accent: #0a84ff;
+  --line: #d1d1d6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --card: #1c1c1e;
+    --text: #f2f2f7;
+    --muted: #8e8e93;
+    --line: #38383a;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  /* env(safe-area-inset-*) = space taken by the notch and the home bar */
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: calc(64px + env(safe-area-inset-bottom));
+}
+
+.topbar { padding: 12px 16px 4px; }
+.topbar h1 { margin: 0; font-size: 32px; }
+
+main { padding: 8px 16px; }
+
+/* Fixed bar at the bottom with the 4 tabs */
+.tabbar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tabbar button {
+  flex: 1;
+  padding: 14px 4px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.tabbar button.active { color: var(--accent); font-weight: 600; }
+
+/* A white rounded box, used by every screen */
+.card {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.muted { color: var(--muted); }
+
+/* ---------- Lists (one row per service) ---------- */
+.list { padding: 0 16px; display: flow-root; }
+.list p { margin: 16px 0; }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 0;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--text);
+  font-size: 17px;
+  text-align: left;
+}
+.row:last-child { border-bottom: none; }
+.row span:first-child { flex: 1; }
+.row .amount { font-variant-numeric: tabular-nums; }
+
+/* ---------- Forms ---------- */
+form h2 { margin: 0 0 12px; font-size: 20px; }
+
+label {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 17px; /* 16px or more stops iPhone from zooming in */
+}
+
+/* ---------- Buttons ---------- */
+button.primary, button.secondary, button.danger {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 600;
+}
+button.primary   { background: var(--accent); color: #fff; }
+button.secondary { background: none; color: var(--accent); }
+button.danger    { background: none; color: #ff3b30; }
+
+/* ATM-style amount field: big numbers aligned to the right */
+.amount-input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+}
+
+/* ---------- "Este mês" screen ---------- */
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 19px;
+}
+.month-nav button {
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 32px;
+  line-height: 1;
+  padding: 0 12px;
+}
+
+.summary { margin: 12px 0 8px; color: var(--muted); }
+.summary strong { color: var(--text); }
+
+.progress {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+.progress div { height: 100%; background: #34c759; }
+
+/* Round tick on the left of each row */
+.check {
+  flex: 0 0 26px;
+  height: 26px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 15px;
+}
+.row.paid .check { background: #34c759; border-color: #34c759; }
+
+.row .name small { display: block; font-size: 13px; margin-top: 2px; }
+.row.paid .amount { color: var(--muted); }
+.late { color: #ff3b30; }
+.row span.check { flex: 0 0 26px; }
+.row .name { flex: 1; }
+
+/* ---------- "Próximo mês" screen ---------- */
+.badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #ff9f0a;
+  color: #fff;
+  font-size: 12px;
+}
+.note { font-size: 13px; margin: 8px 4px 0; }
+
+/* ---------- "Histórico" screen ---------- */
+.history-row { flex-wrap: wrap; }
+.history-row .bar-track {
+  flex: 0 0 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+.history-row .bar-track div { height: 100%; background: var(--accent); }
+
+.month-detail {
+  padding: 4px 0 12px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.detail-row {
+  display: flex;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 15px;
+}
+.detail-row span:first-child { flex: 1; }
+.month-detail:last-child { border-bottom: none; }
+
+/* ---------- Backup card (Serviços screen) ---------- */
+.backup { margin-top: 24px; }
+.backup p { font-size: 14px; margin: 0 0 4px; }
+.backup h2 { margin: 0 0 8px; font-size: 20px; }
+
+/* Elements with the "hidden" attribute stay hidden (e.g. the file picker) */
+[hidden] { display: none !important; }
+
+/* ---------- Direct debit ---------- */
+.badge.direct_debit { background: #5e5ce6; }
+
+/* Checkbox line in the service form: text on the left, switch on the right */
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text);
+  font-size: 17px;
+  padding: 4px 0;
+}
+.switch-row input {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--accent);
+}
