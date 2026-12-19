@@ -123,7 +123,33 @@ body {
 }
 .row:last-child { border-bottom: none; }
 .row span:first-child { flex: 1; }
-.row .amount { font-variant-numeric: tabular-nums; }
+.row .amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 2-line rows, so every piece is always in the same place:
+     name (cut with "...") ...... amount
+     day / status ............... badge        */
+.row_main {
+  flex: 1;
+  min-width: 0; /* lets a long name shrink instead of pushing the amount */
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.row_line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.row_title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row_subtitle { font-size: 13px; color: var(--muted); min-height: 18px; }
+.row_subtitle .late { color: #ff3b30; }
 
 /* ---------- Forms ---------- */
 form h2 { margin: 0 0 12px; font-size: 20px; }
@@ -210,16 +236,16 @@ button.danger    { background: none; color: #ff3b30; }
 }
 .row.paid .check { background: #34c759; border-color: #34c759; }
 
-.row .name small { display: block; font-size: 13px; margin-top: 2px; }
 .row.paid .amount { color: var(--muted); }
 .late { color: #ff3b30; }
 .row span.check { flex: 0 0 26px; }
-.row .name { flex: 1; }
+
 
 /* ---------- "Próximo mês" screen ---------- */
 .badge {
   display: inline-block;
-  margin-left: 6px;
+  flex: 0 0 auto;
+  white-space: nowrap;
   padding: 1px 6px;
   border-radius: 6px;
   background: #ff9f0a;
@@ -249,7 +275,8 @@ button.danger    { background: none; color: #ff3b30; }
   padding: 6px 0;
   font-size: 15px;
 }
-.detail-row span:first-child { flex: 1; }
+.detail-row span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.detail-row span { white-space: nowrap; }
 .month-detail:last-child { border-bottom: none; }
 
 /* ---------- Backup card (Serviços screen) ---------- */

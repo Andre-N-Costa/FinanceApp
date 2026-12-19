@@ -16,6 +16,9 @@ export function servicesScreen(services_list_html, form_html) {
 }
 
 // One service in the list. Tapping it opens the form.
+// Same 2-line layout as the other lists (see "List rows" in styles.css):
+//   name ............ amount
+//   day ............. badge
 export function serviceRow(
   service_id,
   name,
@@ -25,10 +28,16 @@ export function serviceRow(
 ) {
   return `
     <button class="row" data-id="${service_id}">
-      <span>${escapeHtml(name)}</span>
-      <span class="muted">${getText("services.due_day", due_day)}</span>
-      <span class="amount">${amount_text}</span>
-      ${is_direct_debit ? `<span class="badge direct_debit">${getText("common.direct_debit_short")}</span>` : ""}
+      <span class="row_main">
+        <span class="row_line">
+          <span class="row_title">${escapeHtml(name)}</span>
+          <span class="amount">${amount_text}</span>
+        </span>
+        <span class="row_line row_subtitle">
+          <span>${getText("services.due_day", due_day)}</span>
+          ${is_direct_debit ? `<span class="badge direct_debit">${getText("common.direct_debit_short")}</span>` : ""}
+        </span>
+      </span>
     </button>`;
 }
 

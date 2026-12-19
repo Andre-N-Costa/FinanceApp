@@ -32,19 +32,25 @@ export function monthHeader(month_name, paid_text, expected_text, paid_percent) 
   `;
 }
 
-// One line of the checklist.
+// One line of the checklist, in the same 2-line layout as the other lists:
+//   (tick)  name ............ amount
+//           status .......... badge
 //   status_class: "muted" (normal) or "late" (red)
 //   is_direct_debit: shows the "Débito direto" badge
 export function monthRow(service_id, name, is_paid, status_text, status_class, amount_text, is_direct_debit) {
   return `
     <button class="row ${is_paid ? "paid" : ""}" data-id="${service_id}">
       <span class="check">${is_paid ? "&#10003;" : ""}</span>
-      <span class="name">
-        ${escapeHtml(name)}
-        ${is_direct_debit ? `<span class="badge direct_debit">${getText("common.direct_debit_short")}</span>` : ""}
-        <small class="${status_class}">${status_text}</small>
+      <span class="row_main">
+        <span class="row_line">
+          <span class="row_title">${escapeHtml(name)}</span>
+          <span class="amount">${amount_text}</span>
+        </span>
+        <span class="row_line row_subtitle">
+          <span class="${status_class}">${status_text}</span>
+          ${is_direct_debit ? `<span class="badge direct_debit">${getText("common.direct_debit_short")}</span>` : ""}
+        </span>
       </span>
-      <span class="amount">${amount_text}</span>
     </button>`;
 }
 

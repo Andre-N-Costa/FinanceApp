@@ -18,15 +18,20 @@ export function nextMonthScreen(month_name, total_text, rows_html) {
 }
 
 // One expected payment. is_changed adds the "preço mudou" badge.
+// Same 2-line layout as the other lists: name/amount, then day/badge.
 export function nextMonthRow(name, due_day, amount_text, is_changed) {
   return `
     <div class="row">
-      <span class="name">
-        ${escapeHtml(name)}
-        ${is_changed ? `<span class="badge">${getText("next.price_changed")}</span>` : ""}
-        <small class="muted">${getText("next.due_day", due_day)}</small>
+      <span class="row_main">
+        <span class="row_line">
+          <span class="row_title">${escapeHtml(name)}</span>
+          <span class="amount">${amount_text}</span>
+        </span>
+        <span class="row_line row_subtitle">
+          <span>${getText("next.due_day", due_day)}</span>
+          ${is_changed ? `<span class="badge">${getText("next.price_changed")}</span>` : ""}
+        </span>
       </span>
-      <span class="amount">${amount_text}</span>
     </div>`;
 }
 

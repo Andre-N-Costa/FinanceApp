@@ -25,11 +25,22 @@ import {
 // the arrows let you go back to pay or fix a previous month.
 let shown_month = getMonthKey();
 
+// The real month when the screen was last drawn, to notice a new month.
+let today_month = getMonthKey();
+
 // The service open in the payment form, or null when the form is closed.
 let paying_service_id = null;
 
 // Draws the screen inside screen_element (the <main> of index.html).
 export function render(screen_element) {
+  // A new month started while the app was open: show it
+  const current_month = getMonthKey();
+  if (current_month !== today_month) {
+    today_month = current_month;
+    shown_month = current_month;
+    paying_service_id = null; // the open form was for the old month
+  }
+
   const data = load();
   const month_status = getMonthStatus(data, shown_month);
   const paid_percent = month_status.expected

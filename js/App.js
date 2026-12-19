@@ -17,9 +17,9 @@ import { loadSettings, applySettings } from "./Settings.js";
 // title_key = the key of the tab's title in texts/Text_pt.properties
 // The order here is the order of the screens from left to right.
 const tabs = {
-  month:    { title_key: "tab.month",    view: month_view },
-  next:     { title_key: "tab.next",     view: next_month_view },
-  history:  { title_key: "tab.history",  view: history_view },
+  month: { title_key: "tab.month", view: month_view },
+  next: { title_key: "tab.next", view: next_month_view },
+  history: { title_key: "tab.history", view: history_view },
   services: { title_key: "tab.services", view: services_view },
   settings: { title_key: "tab.settings", view: settings_view },
 };
@@ -29,8 +29,8 @@ const screens_element = document.getElementById("screens");
 const title_element = document.getElementById("title");
 const tab_buttons = document.querySelectorAll(".tabs button");
 
-let active_tab_name = null;   // the tab whose pill is lit
-let drawn_tab_name = null;    // the tab whose screen was last redrawn
+let active_tab_name = null; // the tab whose pill is lit
+let drawn_tab_name = null; // the tab whose screen was last redrawn
 let scroll_timer = null;
 let is_pill_scroll = false; // true while the screens slide after a pill tap
 
@@ -50,7 +50,12 @@ function highlightTab(tab_name) {
   tab_buttons.forEach((tab_button) => {
     const is_active = tab_button.dataset.tab === tab_name;
     tab_button.classList.toggle("active", is_active);
-    if (is_active) tab_button.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    if (is_active)
+      tab_button.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "center",
+      });
   });
 }
 
@@ -59,12 +64,19 @@ function highlightTab(tab_name) {
 function drawTab(tab_name) {
   if (tab_name === drawn_tab_name) return;
   drawn_tab_name = tab_name;
-  tabs[tab_name].view.render(getScreenElement(tab_name));
+  refreshTab();
+}
+
+// Redraws the current drawn screen
+function refreshTab() {
+  tabs[drawn_tab_name].view.render(getScreenElement(drawn_tab_name));
 }
 
 // The tab whose screen fills most of the view right now.
 function getVisibleTabName() {
-  const tab_index = Math.round(screens_element.scrollLeft / screens_element.clientWidth);
+  const tab_index = Math.round(
+    screens_element.scrollLeft / screens_element.clientWidth,
+  );
   return tab_names[tab_index];
 }
 
@@ -74,7 +86,10 @@ function scrollToTab(tab_name) {
   is_pill_scroll = true;
   highlightTab(tab_name);
   const tab_index = tab_names.indexOf(tab_name);
-  screens_element.scrollTo({ left: tab_index * screens_element.clientWidth, behavior: "smooth" });
+  screens_element.scrollTo({
+    left: tab_index * screens_element.clientWidth,
+    behavior: "smooth",
+  });
 }
 
 // While swiping, "scroll" fires many times:
@@ -108,16 +123,26 @@ async function startApp() {
   fillPageTexts();
 
   // Draw every screen once, so the next one is already there while swiping
-  tab_names.forEach((tab_name) => tabs[tab_name].view.render(getScreenElement(tab_name)));
+  tab_names.forEach((tab_name) =>
+    tabs[tab_name].view.render(getScreenElement(tab_name)),
+  );
 
   tab_buttons.forEach((tab_button) =>
-    tab_button.addEventListener("click", () => scrollToTab(tab_button.dataset.tab))
+    tab_button.addEventListener("click", () =>
+      scrollToTab(tab_button.dataset.tab),
+    ),
   );
   screens_element.addEventListener("scroll", onScreensScroll);
 
   // First screen when the app opens
   highlightTab("month");
   drawn_tab_name = "month";
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      refreshTab();
+    }
+  });
 }
 
 startApp();
