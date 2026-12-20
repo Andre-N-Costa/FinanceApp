@@ -7,6 +7,7 @@ import {
   getHistory,
   getMonthName,
   getMonthPayments,
+  getMonthReceipts,
   formatMoney,
 } from "../Calculations.js";
 import { getText } from "../TextProperties.js";
@@ -15,6 +16,7 @@ import {
   historyRow,
   monthDetail,
   detailRow,
+  receiptRow,
   emptyHistoryMessage,
 } from "../templates/HistoryTemplates.js";
 
@@ -73,8 +75,16 @@ export function render(screen_element) {
 function buildDetail(data, month) {
   const detail_rows_html = getMonthPayments(data, month)
     .map((month_payment) => {
-      const service_name =
+      const main_name =
         month_payment.name || getText("history.deleted_service");
+      // "Seguro casa · 1.ª prestação" for a payment of a subservice
+      const service_name = month_payment.subserviceName
+        ? getText(
+            "common.subservice_name",
+            main_name,
+            month_payment.subserviceName,
+          )
+        : main_name;
       const [, paid_month, paid_day] = month_payment.paidAt.split("-");
       const date_text = getText("history.payment_date", paid_day, paid_month);
       return detailRow(
@@ -84,5 +94,34 @@ function buildDetail(data, month) {
       );
     })
     .join("");
-  return monthDetail(detail_rows_html);
+
+  // Who paid you back, and who still owes you, for shared services
+  const receipt_rows_html = getMonthReceipts(data, month)
+    .map((month_receipt) => {
+      const service_name =
+        month_receipt.name || getText("history.deleted_service");
+      const name = getText(
+        "common.subservice_name",
+        service_name,
+        month_receipt.memberName,
+      );
+      if (!month_receipt.receivedAt) {
+        return receiptRow(
+          name,
+          getText("history.owed"),
+          formatMoney(month_receipt.amount),
+          true,
+        );
+      }
+      const [, received_month, received_day] =
+        month_receipt.receivedAt.split("-");
+      return receiptRow(
+        name,
+        getText("history.received_date", received_day, received_month),
+        getText("history.received_amount", formatMoney(month_receipt.amount)),
+        false,
+      );
+    })
+    .join("");
+  return monthDetail(detail_rows_html + receipt_rows_html);
 }

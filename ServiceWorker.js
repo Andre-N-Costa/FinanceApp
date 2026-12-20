@@ -7,7 +7,7 @@
 // When you add a NEW file to the app, add it to app_files below.
 // When you change this file, raise cache_version (v1 -> v2) so old copies are thrown away.
 
-const cache_version = "TrevoFinance-v1";
+const cache_version = "TrevoFinance-v2";
 
 const app_files = [
   "./",

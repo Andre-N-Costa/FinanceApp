@@ -37,6 +37,18 @@ export function detailRow(service_name, date_text, amount_text) {
     </div>`;
 }
 
+// Money a person gave you back (or still owes you) in the opened month.
+//   Spotify · Ana   recebido a 06/12   +3,00 €
+//   Spotify · Rui   por receber         3,00 €  (red)
+export function receiptRow(name, status_text, amount_text, is_owed) {
+  return `
+    <div class="detail-row receipt-row ${is_owed ? "owed" : ""}">
+      <span>${escapeHtml(name)}</span>
+      <span class="${is_owed ? "late" : "muted"}">${status_text}</span>
+      <span class="amount">${amount_text}</span>
+    </div>`;
+}
+
 // Shown when there are no payments yet.
 export function emptyHistoryMessage() {
   return `<p class="muted">${getText("history.empty")}</p>`;

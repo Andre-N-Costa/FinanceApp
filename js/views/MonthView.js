@@ -1,14 +1,19 @@
 // views/MonthView.js: the "Este mês" screen.
-// Shows every service as a checklist for the month: paid or still to pay.
-// Tapping a service opens a small form to confirm (or change) the amount.
+// Shows every service as a card: still to pay first, paid at the end.
+// Tapping a card (or one of its payments) opens a small form to confirm (or change) the amount.
 
-import { load, markPaid, unmarkPaid } from "../Storage.js";
+import {
+  load,
+  markPaid,
+  unmarkPaid,
+  markReceived,
+  unmarkReceived,
+} from "../Storage.js";
 import {
   getMonthKey,
   addMonths,
   getMonthName,
   getMonthStatus,
-  getExpectedAmount,
   formatMoney,
 } from "../Calculations.js";
 import { setupAmountInput, readAmount } from "../AmountInput.js";
@@ -16,7 +21,11 @@ import { getText } from "../TextProperties.js";
 import {
   monthScreen,
   monthHeader,
-  monthRow,
+  smallCard,
+  wideCard,
+  partButton,
+  memberButton,
+  membersBlock,
   emptyMonthMessage,
   paymentForm,
 } from "../templates/MonthTemplates.js";
@@ -28,8 +37,9 @@ let shown_month = getMonthKey();
 // The real month when the screen was last drawn, to notice a new month.
 let today_month = getMonthKey();
 
-// The service open in the payment form, or null when the form is closed.
+// The payment open in the form (service + subservice), or null when the form is closed.
 let paying_service_id = null;
+let paying_subservice_id = null;
 
 // Draws the screen inside screen_element (the <main> of index.html).
 export function render(screen_element) {
@@ -38,27 +48,47 @@ export function render(screen_element) {
   if (current_month !== today_month) {
     today_month = current_month;
     shown_month = current_month;
-    paying_service_id = null; // the open form was for the old month
+    closePaymentForm(); // the open form was for the old month
   }
 
   const data = load();
   const month_status = getMonthStatus(data, shown_month);
-  const paid_percent = month_status.expected
-    ? Math.round((month_status.paid / month_status.expected) * 100)
-    : 0;
-
-  const service_rows = month_status.rows.length
-    ? month_status.rows.map((row) => buildRow(data, row)).join("")
+  // Services still to pay first, fully paid ones at the end (both by due day)
+  const sorted_rows = [
+    ...month_status.rows.filter((row) => row.paidCount < row.parts.length),
+    ...month_status.rows.filter((row) => row.paidCount === row.parts.length),
+  ];
+  const service_cards = sorted_rows.length
+    ? sorted_rows.map((row) => buildServiceCard(row)).join("")
     : emptyMonthMessage();
 
+  const missing = Math.max(month_status.expected - month_status.paid, 0);
   const header_html = monthHeader(
     getMonthName(shown_month),
     formatMoney(month_status.paid),
-    formatMoney(month_status.expected),
-    Math.min(paid_percent, 100),
+    formatMoney(missing),
+    missing > 0,
+    month_status.shares
+      ? formatMoney(month_status.shares - month_status.received)
+      : "",
   );
-  const form_html = paying_service_id ? buildPaymentForm(data) : "";
-  screen_element.innerHTML = monthScreen(header_html, service_rows, form_html);
+
+  // The service and payment open in the form (if any)
+  const paying_row = month_status.rows.find(
+    (row) => row.service.id === paying_service_id,
+  );
+  const paying_part = paying_row
+    ? paying_row.parts.find(
+        (part) => part.subservice.id === paying_subservice_id,
+      )
+    : null;
+  const form_html = paying_part
+    ? paymentForm(
+        getPaymentName(paying_row.service, paying_part.subservice),
+        Boolean(paying_part.payment),
+      )
+    : "";
+  screen_element.innerHTML = monthScreen(header_html, service_cards, form_html);
 
   // ---- Taps ----
 
@@ -69,9 +99,31 @@ export function render(screen_element) {
     .querySelector("#next-month")
     .addEventListener("click", () => changeMonth(screen_element, 1));
 
-  screen_element.querySelectorAll(".row").forEach((service_row) =>
-    service_row.addEventListener("click", () => {
-      paying_service_id = service_row.dataset.id;
+  // A card, or one payment inside a card, opens the payment form
+  screen_element.querySelectorAll("[data-sub]").forEach((payment_row) =>
+    payment_row.addEventListener("click", () => {
+      paying_service_id = payment_row.dataset.id;
+      paying_subservice_id = payment_row.dataset.sub;
+      render(screen_element);
+    }),
+  );
+
+  // A person of a shared service: one tap marks or unmarks that they paid you back
+  screen_element.querySelectorAll("[data-member]").forEach((member_row) =>
+    member_row.addEventListener("click", () => {
+      const service_id = member_row.dataset.id;
+      const member_id = member_row.dataset.member;
+      const row = month_status.rows.find(
+        (current_row) => current_row.service.id === service_id,
+      );
+      const member_status = row.members.find(
+        (current_member) => current_member.member.id === member_id,
+      );
+      if (member_status.receipt) {
+        unmarkReceived(service_id, member_id, shown_month);
+      } else {
+        markReceived(service_id, member_id, shown_month, member_status.amount);
+      }
       render(screen_element);
     }),
   );
@@ -80,18 +132,7 @@ export function render(screen_element) {
   if (!payment_form) return;
 
   // ATM-style amount, filled with what was paid, or with the expected amount
-  const paying_service = data.services.find(
-    (service) => service.id === paying_service_id,
-  );
-  const existing_payment = month_status.rows.find(
-    (row) => row.service.id === paying_service_id,
-  ).payment;
-  setupAmountInput(
-    payment_form.amount,
-    existing_payment
-      ? existing_payment.amount
-      : getExpectedAmount(data, paying_service),
-  );
+  setupAmountInput(payment_form.amount, paying_part.amount);
   payment_form.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
   payment_form.addEventListener("submit", (submit_event) => {
@@ -101,83 +142,160 @@ export function render(screen_element) {
       alert(getText("month.invalid_amount"));
       return;
     }
-    markPaid(paying_service_id, shown_month, amount);
-    paying_service_id = null;
+    markPaid(paying_service_id, paying_subservice_id, shown_month, amount);
+    closePaymentForm();
     render(screen_element);
   });
 
   screen_element.querySelector("#cancel").addEventListener("click", () => {
-    paying_service_id = null;
+    closePaymentForm();
     render(screen_element);
   });
 
   const unmark_button = screen_element.querySelector("#unmark");
   if (unmark_button) {
     unmark_button.addEventListener("click", () => {
-      unmarkPaid(paying_service_id, shown_month);
-      paying_service_id = null;
+      unmarkPaid(paying_service_id, paying_subservice_id, shown_month);
+      closePaymentForm();
       render(screen_element);
     });
   }
 }
 
+function closePaymentForm() {
+  paying_service_id = null;
+  paying_subservice_id = null;
+}
+
 // Goes to the previous (-1) or next (+1) month.
 function changeMonth(screen_element, months_to_add) {
   shown_month = addMonths(shown_month, months_to_add);
-  paying_service_id = null;
+  closePaymentForm();
   render(screen_element);
 }
 
-// One line of the checklist.
-//   [x] Renda    pago a 01/12      650,00 €
-//   [ ] Netflix  vence dia 15       13,99 €
-//   [ ] Ginásio  atrasado (dia 5)   35,00 €
-function buildRow(data, row) {
-  const { service, payment } = row;
-  const is_paid = Boolean(payment);
-  const amount = is_paid ? payment.amount : getExpectedAmount(data, service);
+// "Renda" for a normal service, "Seguro casa · 1.ª prestação" for a subservice.
+function getPaymentName(service, subservice) {
+  return service.subservices.length > 1
+    ? getText("common.subservice_name", service.name, subservice.name)
+    : service.name;
+}
 
-  let status_text;
-  let status_class = "muted";
-  if (is_paid) {
-    const [, paid_month, paid_day] = payment.paidAt.split("-");
-    status_text = getText("month.payment_date", paid_day, paid_month);
-  } else if (isOverdue(service)) {
-    status_text = getText("month.overdue", service.dueDay);
-    status_class = "late";
-  } else {
-    status_text = getText("month.due", service.dueDay);
+// The card of one service.
+// A normal service is a small card:
+//   [atrasado (dia 10)]  Luz  48,20 €
+// A service with subservices, or with people who pay you back, is a wide card
+// with one button per payment and one per person:
+//   [1 de 2 pagos]  Seguro casa  205,00 €
+//   [1.ª prestação ✓ 102,50 €] [2.ª prestação · vence dia 28 · 102,50 €]
+//   [✓ Ana · 3,00 €] [Rui · 3,00 €]
+//   O teu custo real 11,99 € · falta receber 3,00 €
+function buildServiceCard(row) {
+  const { service, parts } = row;
+  const has_parts = parts.length > 1;
+
+  if (!has_parts && !row.members.length) {
+    const status = getPartStatus(parts[0]);
+    return smallCard(
+      service.id,
+      parts[0].subservice.id,
+      service.name,
+      formatMoney(row.amount),
+      status.text,
+      status.className,
+      service.isDirectDebit,
+    );
   }
 
-  return monthRow(
-    service.id,
+  const status = has_parts ? getGroupStatus(row) : getPartStatus(parts[0]);
+  const pay_attributes = has_parts
+    ? ""
+    : `data-id="${service.id}" data-sub="${parts[0].subservice.id}"`;
+  const parts_html = has_parts
+    ? parts.map((part) => buildPartButton(service, part)).join("")
+    : "";
+
+  return wideCard(
     service.name,
-    is_paid,
-    status_text,
-    status_class,
-    formatMoney(amount),
+    formatMoney(row.amount),
+    status.text,
+    status.className,
     service.isDirectDebit,
+    pay_attributes,
+    parts_html,
+    buildMembers(row),
   );
+}
+
+// One payment button inside a service with subservices.
+function buildPartButton(service, part) {
+  const status = getPartStatus(part);
+  return partButton(
+    service.id,
+    part.subservice.id,
+    part.subservice.name,
+    part.payment ? "&#10003;" : status.text,
+    formatMoney(part.amount),
+    status.className,
+  );
+}
+
+// The people of a shared service and its real cost ("" for a normal service).
+function buildMembers(row) {
+  if (!row.members.length) return "";
+
+  const member_buttons = row.members
+    .map(({ member, receipt, amount }) =>
+      memberButton(
+        row.service.id,
+        member.id,
+        member.name,
+        Boolean(receipt),
+        formatMoney(amount),
+      ),
+    )
+    .join("");
+
+  const missing = row.shares - row.received;
+  const missing_text =
+    missing > 0
+      ? getText("month.missing", formatMoney(missing))
+      : getText("month.all_received");
+  return membersBlock(member_buttons, formatMoney(row.realCost), missing_text);
+}
+
+// Text and colour of one payment: paid (with date), overdue or still to pay.
+// Returns { text, className } with className "paid", "late" or "due".
+function getPartStatus(part) {
+  const { subservice, payment } = part;
+  if (payment) {
+    const [, paid_month, paid_day] = payment.paidAt.split("-");
+    return {
+      text: getText("month.payment_date", paid_day, paid_month),
+      className: "paid",
+    };
+  }
+  if (isOverdue(subservice)) {
+    return { text: getText("month.overdue", subservice.dueDay), className: "late" };
+  }
+  return { text: getText("month.due", subservice.dueDay), className: "due" };
+}
+
+// Text and colour of a service with subservices: "1 de 2 pagos",
+// red if one of the missing payments is overdue, green when all are paid.
+function getGroupStatus(row) {
+  const text = getText("month.paid_count", row.paidCount, row.parts.length);
+  if (row.paidCount === row.parts.length) return { text, className: "paid" };
+  const is_late = row.parts.some(
+    (part) => !part.payment && isOverdue(part.subservice),
+  );
+  return { text, className: is_late ? "late" : "due" };
 }
 
 // Not paid and the due day has passed (past months count as late too).
-function isOverdue(service) {
+function isOverdue(subservice) {
   const current_month = getMonthKey();
   if (shown_month < current_month) return true;
   if (shown_month > current_month) return false;
-  return new Date().getDate() > service.dueDay;
-}
-
-// The form to pay (or edit/undo the payment of) the tapped service.
-function buildPaymentForm(data) {
-  const service = data.services.find(
-    (current_service) => current_service.id === paying_service_id,
-  );
-  const is_paid = Boolean(
-    getMonthStatus(data, shown_month).rows.find(
-      (row) => row.service.id === paying_service_id,
-    ).payment,
-  );
-
-  return paymentForm(service.name, is_paid);
+  return new Date().getDate() > subservice.dueDay;
 }
