@@ -24,6 +24,7 @@ export function settingsScreen(
     </div>
     ${backupCard()}
     ${deleteDataCard()}
+    ${versionFooter()}
   `;
 }
 
@@ -49,6 +50,16 @@ function backupCard() {
       <button class="secondary" type="button" id="import">${getText("backup.import")}</button>
       <input type="file" id="import-file" accept=".json,application/json" hidden>
     </div>
+  `;
+}
+
+// Small grey line at the bottom with the app version (from js/Version.js).
+function versionFooter() {
+  return `
+    <footer class="app_version">
+      <p>${getText("app.name")}</p>
+      <p>${getText("settings.version", self.app_version)}</p>
+    </footer>
   `;
 }
 

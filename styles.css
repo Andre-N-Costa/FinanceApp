@@ -468,6 +468,15 @@ button.danger    { background: none; color: #ff3b30; }
 }
 .color_choice.active { border-color: var(--text); }
 
+/* Version at the bottom of the screen: small, grey and centred */
+.app_version {
+  margin: 24px 0 8px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.app_version p { margin: 2px 0; }
+
 /* ---------- Subservices (a service with more than one payment) ---------- */
 /* Title line of the service: no line below it, its payments follow */
 .row.group_row { border-bottom: none; padding-bottom: 4px; font-weight: 600; }

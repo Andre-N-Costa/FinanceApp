@@ -5,9 +5,11 @@
 //   without internet -> use the copy kept in the cache
 //
 // When you add a NEW file to the app, add it to app_files below.
-// When you change this file, raise cache_version (v1 -> v2) so old copies are thrown away.
+// When you publish a change, raise app_version in js/Version.js (3 -> 4):
+// cache_version changes with it, so old copies are thrown away.
 
-const cache_version = "TrevoFinance-v2";
+importScripts("./js/Version.js");
+const cache_version = `TrevoFinance-v${self.app_version}`;
 
 const app_files = [
   "./",
@@ -27,6 +29,7 @@ const app_files = [
   "./js/Settings.js",
   "./js/Storage.js",
   "./js/TextProperties.js",
+  "./js/Version.js",
   "./js/templates/AppTemplates.js",
   "./js/templates/HistoryTemplates.js",
   "./js/templates/MonthTemplates.js",
