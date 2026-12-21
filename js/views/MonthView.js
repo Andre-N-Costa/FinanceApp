@@ -14,6 +14,7 @@ import {
   addMonths,
   getMonthName,
   getMonthStatus,
+  getDayAndMonth,
   formatMoney,
 } from "../Calculations.js";
 import { setupAmountInput, readAmount } from "../AmountInput.js";
@@ -54,13 +55,14 @@ export function render(screen_element) {
   const data = load();
   const month_status = getMonthStatus(data, shown_month);
   // Services still to pay first, fully paid ones at the end (both by due day)
-  const sorted_rows = [
-    ...month_status.rows.filter((row) => row.paidCount < row.parts.length),
-    ...month_status.rows.filter((row) => row.paidCount === row.parts.length),
-  ];
-  const service_cards = sorted_rows.length
-    ? sorted_rows.map((row) => buildServiceCard(row)).join("")
-    : emptyMonthMessage();
+  const to_pay_cards = month_status.rows
+    .filter((row) => row.paidCount < row.parts.length)
+    .map((row) => buildServiceCard(row))
+    .join("");
+  const paid_cards = month_status.rows
+    .filter((row) => row.paidCount === row.parts.length)
+    .map((row) => buildServiceCard(row))
+    .join("");
 
   const missing = Math.max(month_status.expected - month_status.paid, 0);
   const header_html = monthHeader(
@@ -88,7 +90,12 @@ export function render(screen_element) {
         Boolean(paying_part.payment),
       )
     : "";
-  screen_element.innerHTML = monthScreen(header_html, service_cards, form_html);
+  screen_element.innerHTML = monthScreen(
+    header_html,
+    month_status.rows.length ? to_pay_cards : emptyMonthMessage(),
+    paid_cards,
+    form_html,
+  );
 
   // ---- Taps ----
 
@@ -234,7 +241,7 @@ function buildPartButton(service, part) {
     service.id,
     part.subservice.id,
     part.subservice.name,
-    part.payment ? "&#10003;" : status.text,
+    status.text,
     formatMoney(part.amount),
     status.className,
   );
@@ -269,9 +276,9 @@ function buildMembers(row) {
 function getPartStatus(part) {
   const { subservice, payment } = part;
   if (payment) {
-    const [, paid_month, paid_day] = payment.paidAt.split("-");
+    const paid_date = getDayAndMonth(payment.paidAt);
     return {
-      text: getText("month.payment_date", paid_day, paid_month),
+      text: getText("month.payment_date", paid_date.day, paid_date.month),
       className: "paid",
     };
   }

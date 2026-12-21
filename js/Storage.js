@@ -27,6 +27,7 @@
 // knows what a payment was for after the service is deleted.
 
 import { getText } from "./TextProperties.js";
+import { getMonthKey, getTodayText } from "./Calculations.js";
 
 const app_data = "financeapp-data";
 
@@ -131,7 +132,7 @@ function buildMembers(members, old_members = []) {
       share: Number(member.share),
       sinceMonth: old_member
         ? old_member.sinceMonth
-        : getTodayText().slice(0, 7),
+        : getMonthKey(), // this month: "2026-12"
     };
   });
 }
@@ -251,14 +252,6 @@ export function markPaid(service_id, subservice_id, month, amount) {
     });
   }
   save(data);
-}
-
-// Today's date as text in the phone's time zone: "2026-12-16"
-function getTodayText() {
-  const today = new Date();
-  const month_number = String(today.getMonth() + 1).padStart(2, "0");
-  const day_number = String(today.getDate()).padStart(2, "0");
-  return `${today.getFullYear()}-${month_number}-${day_number}`;
 }
 
 // Undo a payment (if you tapped by mistake).

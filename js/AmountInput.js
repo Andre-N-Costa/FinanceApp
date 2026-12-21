@@ -26,7 +26,7 @@ export function setupAmountInput(amount_input, initial_amount) {
   // The "input" event fires after every key on any keyboard (also on iPhone).
   // We keep only the digits that are in the field and read them as cents.
   amount_input.addEventListener("input", () => {
-    const digits = amount_input.value.replace(/\D/g, "").slice(-max_digits);
+    const digits = keepOnlyDigits(amount_input.value).slice(-max_digits); // the last 9 digits
     showCents(amount_input, Number(digits || 0));
   });
 
@@ -37,6 +37,13 @@ export function setupAmountInput(amount_input, initial_amount) {
   };
   amount_input.addEventListener("focus", () => setTimeout(moveCursorToEnd, 0));
   amount_input.addEventListener("click", moveCursorToEnd);
+}
+
+// "12,50 €" -> "1250": throws away everything that is not 0-9.
+function keepOnlyDigits(text) {
+  const all_characters = text.split("");
+  const digit_characters = all_characters.filter((character) => "0123456789".includes(character));
+  return digit_characters.join("");
 }
 
 // Reads the field and returns the amount in euros (e.g. 12.5).

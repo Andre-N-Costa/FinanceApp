@@ -5,7 +5,7 @@
 //   Import -> pick the .json file  -> Storage.importData() replaces everything
 
 import { exportData, importData } from "./Storage.js";
-import { getMonthKey } from "./Calculations.js";
+import { getTodayText } from "./Calculations.js";
 
 // Creates the backup file and lets you save it.
 export async function exportBackupFile() {
@@ -39,8 +39,3 @@ export async function importBackupFile(backup_file) {
   importData(backup_text);
 }
 
-// "2026-12-16", used in the file name.
-function getTodayText() {
-  const day_number = String(new Date().getDate()).padStart(2, "0");
-  return `${getMonthKey()}-${day_number}`;
-}

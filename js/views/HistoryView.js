@@ -8,6 +8,7 @@ import {
   getMonthName,
   getMonthPayments,
   getMonthReceipts,
+  getDayAndMonth,
   formatMoney,
 } from "../Calculations.js";
 import { getText } from "../TextProperties.js";
@@ -85,8 +86,12 @@ function buildDetail(data, month) {
             month_payment.subserviceName,
           )
         : main_name;
-      const [, paid_month, paid_day] = month_payment.paidAt.split("-");
-      const date_text = getText("history.payment_date", paid_day, paid_month);
+      const paid_date = getDayAndMonth(month_payment.paidAt);
+      const date_text = getText(
+        "history.payment_date",
+        paid_date.day,
+        paid_date.month,
+      );
       return detailRow(
         service_name,
         date_text,
@@ -113,11 +118,14 @@ function buildDetail(data, month) {
           true,
         );
       }
-      const [, received_month, received_day] =
-        month_receipt.receivedAt.split("-");
+      const received_date = getDayAndMonth(month_receipt.receivedAt);
       return receiptRow(
         name,
-        getText("history.received_date", received_day, received_month),
+        getText(
+          "history.received_date",
+          received_date.day,
+          received_date.month,
+        ),
         getText("history.received_amount", formatMoney(month_receipt.amount)),
         false,
       );

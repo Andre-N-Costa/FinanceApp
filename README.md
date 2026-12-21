@@ -83,6 +83,7 @@ TrevoFinance/
     ├── TextProperties.js   Loads the .properties file and gives getText(key, ...values)
     ├── AmountInput.js      ATM-style money input (digits enter as cents)
     ├── HtmlHelpers.js      Small helpers to build safe HTML
+    ├── Icons.js            Small drawings (SVG icons), e.g. the direct debit icon
     ├── views/              One file per screen: computes values and handles taps
     │   ├── MonthView.js
     │   ├── NextMonthView.js

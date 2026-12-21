@@ -21,16 +21,22 @@ export async function loadTextProperties(language = "pt") {
 export function getText(key, ...values) {
   const text_template = text_properties[key];
   if (text_template === undefined) return key;
-  return text_template.replace(/\{(\d+)\}/g, (placeholder, value_index) =>
-    values[value_index] !== undefined ? String(values[value_index]) : placeholder
-  );
+
+  // The 1st value goes into {0}, the 2nd into {1}, and so on
+  let finished_text = text_template;
+  values.forEach((value, value_index) => {
+    finished_text = finished_text.replaceAll(`{${value_index}}`, String(value));
+  });
+  return finished_text;
 }
 
 // Turns "key=text" lines into { key: "text" }.
 // Empty lines and lines starting with # or ! are ignored.
 function parseProperties(file_text) {
   const parsed_properties = {};
-  for (const line of file_text.split(/\r?\n/)) {
+  // Windows files end each line with "\r\n": remove the "\r", then cut at "\n"
+  const lines = file_text.replaceAll("\r", "").split("\n");
+  for (const line of lines) {
     const clean_line = line.trimStart();
     if (!clean_line || clean_line.startsWith("#") || clean_line.startsWith("!")) continue;
 

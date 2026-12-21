@@ -26,6 +26,7 @@ const app_files = [
   "./js/Backup.js",
   "./js/Calculations.js",
   "./js/HtmlHelpers.js",
+  "./js/Icons.js",
   "./js/Settings.js",
   "./js/Storage.js",
   "./js/TextProperties.js",

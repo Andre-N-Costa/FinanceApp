@@ -11,6 +11,20 @@ export function getMonthKey(date = new Date()) {
   return `${date.getFullYear()}-${month_number}`;
 }
 
+// Today as text: "2026-12-16" (the format saved in paidAt and receivedAt)
+export function getTodayText() {
+  const today = new Date();
+  const day_number = String(today.getDate()).padStart(2, "0"); // 5 -> "05"
+  return `${getMonthKey(today)}-${day_number}`;
+}
+
+// Day and month of a saved date, to show on screen:
+// getDayAndMonth("2026-12-05") -> { day: "05", month: "12" }
+export function getDayAndMonth(date_text) {
+  const date_parts = date_text.split("-"); // ["2026", "12", "05"]
+  return { day: date_parts[2], month: date_parts[1] };
+}
+
 // Move a month forward or back: addMonths("2026-12", 1) -> "2027-01"
 export function addMonths(month, months_to_add) {
   const [year, month_number] = month.split("-").map(Number);
@@ -22,7 +36,14 @@ export function addMonths(month, months_to_add) {
 export function getMonthName(month) {
   const [year, month_number] = month.split("-").map(Number);
   const month_name = new Date(year, month_number - 1, 1).toLocaleString(getText("common.locale"), { month: "long" });
-  return `${month_name[0].toUpperCase()}${month_name.slice(1)} ${year}`;
+  return `${capitalizeFirstLetter(month_name)} ${year}`;
+}
+
+// "dezembro" -> "Dezembro"
+function capitalizeFirstLetter(text) {
+  const first_letter = text.charAt(0).toUpperCase();
+  const other_letters = text.substring(1);
+  return first_letter + other_letters;
 }
 
 // ---------- Payments ----------
